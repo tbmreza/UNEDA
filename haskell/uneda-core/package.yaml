@@ -1,0 +1,23 @@
+name:        uneda-core
+version:     0.1.0.0
+synopsis:    Pure Haskell port of the UNEDA decision-analysis core
+license:     CC-BY-4.0
+description: See Docs/haskell-rewrite-plan.md in the UNEDA repository.
+
+ghc-options: -Wall -Wcompat
+
+dependencies:
+  - base >= 4.18 && < 5
+  - array
+  - containers
+
+library:
+  source-dirs: src
+
+tests:
+  uneda-core-spec:
+    main:        Spec.hs
+    source-dirs: test
+    dependencies:
+      - uneda-core
+      - hspec

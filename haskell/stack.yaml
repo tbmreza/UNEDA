@@ -1,0 +1,6 @@
+# GHC 9.6.6
+resolver: lts-22.43
+
+packages:
+  - uneda-core
+  - uneda-oracle

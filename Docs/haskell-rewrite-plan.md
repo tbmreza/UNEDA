@@ -1,6 +1,8 @@
 # Plan: rewriting the UNEDA core in Haskell
 
-Status: approved direction (decisions in §6). Baseline: UNEDA 7.21.1 (C),
+Status: approved direction (decisions in §6). **M0, M1, M2 done**
+(2026-11-28): see `haskell/README.md`. M1/M2 pass 200,000 differential cases
+per property with identical return codes and bit-identical hulls. Baseline: UNEDA 7.21.1 (C),
 built by the root `Makefile`, guarded by `tests/smoke.c`.
 
 ## 1. What "core" means here
