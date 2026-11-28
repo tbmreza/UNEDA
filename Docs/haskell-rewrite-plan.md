@@ -1,7 +1,7 @@
 # Plan: rewriting the UNEDA core in Haskell
 
-Status: proposal. Baseline: UNEDA 7.21.1 (C), built by the root `Makefile`,
-guarded by `tests/smoke.c`.
+Status: approved direction (decisions in §6). Baseline: UNEDA 7.21.1 (C),
+built by the root `Makefile`, guarded by `tests/smoke.c`.
 
 ## 1. What "core" means here
 
@@ -95,11 +95,12 @@ Design rules:
 ## 4. Milestones
 
 Each milestone is done when its differential properties pass 10k cases in CI
-and the C smoke test still passes.
+and the C smoke test still passes. Use the default `MAX_*` configuration only;
+BIGFOOT is out of scope for now.
 
 | # | Deliverable | Acceptance |
 |---|---|---|
-| M0 | cabal project, GHC 9.6 LTS (Stackage), CI job, oracle linking `build/libuneda.a` | the oracle can call `DTL_init`/`DTL_exit` from Haskell |
+| M0 | stack project (`stack.yaml` pinned to a Stackage LTS), CI job, oracle linking `build/libuneda.a` | the oracle can call `DTL_init`/`DTL_exit` from Haskell |
 | M1 | `Types`, `Tree`, `Index` | tree validation error codes match `DTL_new_PS_tree_frame` on random (including invalid) trees |
 | M2 | `PBase`: consistency + hull + mhull | `DTL_get_P_hull` (local and global) matches; consistent/inconsistent verdicts match `DTL_set_P_box` |
 | M3 | `Warp`: mass point | `mid` from `DTL_get_P_hull` matches for 1–30 siblings, including the 8–12 cutoff band (**highest risk**) |
@@ -107,7 +108,7 @@ and the C smoke test still passes.
 | M5 | `Optimise` + `Eval`, PS frames | `DTL_evaluate_frame` matches for all four rules on flat and tree frames |
 | M6 | `MultiCrit`: PM/DM frames, W base, stand-ins for empty criteria | `DTL_evaluate_frame(crit=0, ...)` matches |
 | M7 | `uneda-capi` shim | **`tests/smoke.c` passes unchanged against the Haskell library**; it also passes the C smoke test under ASan with the Haskell lib |
-| M8 | idiomatic refactor + benchmarks (criterion) | still green; within 3x of C on 100-alternative frames, and BIGFOOT sizes measured |
+| M8 | idiomatic refactor + benchmarks (criterion) | still green; within 3x of C on 100-alternative frames |
 
 **Phase 2** (separate plan once M7 lands): NEMO moments (TCLmoments), B-normal
 belief mass and support (DTLbnormal: A&S approximations, Owen's T), compare,
@@ -127,8 +128,9 @@ if needed.
   the C order during the faithful phase, use a `1e-9` tolerance, and treat
   any real divergence as a bug in one of the two implementations.
 - **ABI layout.** `h_matrix`/`e_matrix` sizes depend on `MAX_*` and BIGFOOT.
-  Mitigation: generate the layouts with hsc2hs from `DTLparameters.h`, and
-  build one shim per configuration.
+  Mitigation: generate the layouts with hsc2hs from `DTLparameters.h`. Only
+  the default configuration is built for now; BIGFOOT can be added later as a
+  second shim build.
 - **GHC runtime inside foreign hosts** (JVM/.NET callers, threads, signals).
   Mitigation: `hs_init` and `hs_exit` in `DTL_init`/`DTL_exit`, a
   non-threaded RTS by default, and no RTS signal handlers (`-rtsopts=none`,
@@ -136,12 +138,15 @@ if needed.
 - **Silent semantic drift in the C reference itself.** Mitigation: the smoke
   test's hand-derived expectations are independent of both implementations.
 
-## 6. Decisions needed from the maintainer
+## 6. Decisions (maintainer, 2026-11-28)
 
-1. Must the Haskell build expose the C ABI for existing apps (assumed **yes**:
-   M7), or is a native Haskell API enough? If native only, M7 shrinks to a
-   test-only shim.
-2. Toolchain: cabal + Stackage LTS (proposed) or stack or nix?
-3. Is BIGFOOT (3000 alternatives) a requirement for the Haskell version?
-4. Should the C core stay maintained alongside it (needed as the oracle until
-   at least Phase 2)?
+1. **Keep the C ABI:** yes. M7 is a production shim that existing apps link
+   against, not a test-only one.
+2. **Toolchain:** stack, with a resolver pinned to a Stackage LTS in
+   `stack.yaml`.
+3. **BIGFOOT (3000 alternatives):** not yet. Target the default `MAX_*`
+   configuration only, and keep sizes data-driven inside the pure core so
+   that adding BIGFOOT later only touches the shim.
+4. **The C core stays maintained** alongside the Haskell version as the
+   reference oracle, so the C build, `tests/smoke.c`, and its CI stay in
+   place indefinitely.
