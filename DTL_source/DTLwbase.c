@@ -591,7 +591,7 @@ static cr_col xval;
 /* Obtain a ranking of the children nodes to a flat weight structure, or to
  * the top node or an intermediate weight node in case of a weight tree */
 
-DTL_get_W_node_ranking(int snode, ci_col Wnode, cr_col Wval) {
+rcode DTLAPI DTL_get_W_node_ranking(int snode, ci_col Wnode, cr_col Wval) {
 	struct d_frame *df;
 	int i,tnode,rc;
 
