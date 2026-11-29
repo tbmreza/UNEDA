@@ -1,0 +1,40 @@
+name:        uneda-oracle
+version:     0.1.0.0
+synopsis:    The C UNEDA engine as a test oracle for uneda-core
+license:     CC-BY-4.0
+description: |
+  FFI bindings to the C reference build (build/libuneda.a, from `make` in
+  the repository root) plus differential QuickCheck tests that compare
+  uneda-core against it.
+
+  The bindings are part of the test suite rather than a library, because
+  they link a library found by relative path (../../build), which an
+  installed library cannot record.
+
+ghc-options: -Wall -Wcompat
+
+dependencies:
+  - base >= 4.18 && < 5
+
+tests:
+  uneda-differential:
+    main:        Differential.hs
+    source-dirs:
+      - test
+      - src
+    c-sources:   cbits/oracle.c
+    include-dirs:
+      - ../../TCL_source
+      - ../../DTL_source
+      - ../../SML_source
+      - ../../CAR_source
+    cc-options: -std=gnu99 -D_GNU_SOURCE
+    extra-lib-dirs: ../../build
+    extra-libraries:
+      - uneda
+      - m
+    ghc-options: -rtsopts
+    dependencies:
+      - uneda-core
+      - array
+      - QuickCheck

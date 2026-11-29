@@ -1,0 +1,27 @@
+name: smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        opt: ["-O0", "-O2"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run smoke test
+        run: make CC=${{ matrix.cc }} CFLAGS="${{ matrix.opt }}" smoke
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test under ASan + UBSan
+        env:
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: make CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" smoke

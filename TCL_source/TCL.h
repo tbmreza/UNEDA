@@ -150,7 +150,7 @@ struct link_rec {
 	int tail;
 	char cmp;
 	double value;
-	} l_rec;
+	};
 typedef struct link_rec link_set[2*MAX_STMTS+1];
 
 

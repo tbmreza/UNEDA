@@ -1,0 +1,6 @@
+build/
+# written by DTL_init() into the working directory
+trace.log
+# Haskell (stack); *.cabal files are generated from package.yaml by hpack
+.stack-work/
+haskell/*/*.cabal

@@ -115,6 +115,9 @@
 #include <time.h>
 #include <errno.h>
 #include <setjmp.h>
+#ifndef _MSC_VER
+#include <sys/stat.h> // mkdir, S_IRWXU (Unix/Linux, Mac)
+#endif
 
 
  /*****************************************************

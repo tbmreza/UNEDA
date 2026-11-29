@@ -1,0 +1,31 @@
+name: haskell
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.stack
+            haskell/.stack-work
+            haskell/*/.stack-work
+          key: stack-${{ runner.os }}-${{ hashFiles('haskell/stack.yaml', 'haskell/stack.yaml.lock', 'haskell/*/package.yaml') }}
+          restore-keys: stack-${{ runner.os }}-
+      - name: Install stack
+        run: command -v stack || curl -sSL https://get.haskellstack.org/ | sh
+      - name: Build the C reference (oracle)
+        run: make build/libuneda.a
+      - name: uneda-core unit tests
+        working-directory: haskell
+        run: stack --no-terminal test uneda-core
+      - name: Differential tests against C (50k cases per property)
+        working-directory: haskell
+        env:
+          UNEDA_DIFF_TESTS: "50000"
+        run: stack --no-terminal test uneda-oracle
